@@ -1,0 +1,16 @@
+{
+  "id": 1101,
+  "title": "The Earliest Moment When Everyone Become Friends",
+  "slug": "the-earliest-moment-when-everyone-become-friends",
+  "link": "https://leetcode.com/problems/the-earliest-moment-when-everyone-become-friends/",
+  "patterns": [
+    "union-find",
+    "graph",
+    "dfs",
+    "sorting"
+  ],
+  "status": "todo",
+  "verdict": null,
+  "solvedOn": null,
+  "obsidianNote": null
+}

@@ -1,0 +1,16 @@
+{
+  "id": 253,
+  "title": "Meeting Rooms II",
+  "slug": "meeting-rooms-ii",
+  "link": "https://leetcode.com/problems/meeting-rooms-ii/",
+  "patterns": [
+    "intervals",
+    "sweep line",
+    "two pointers",
+    "heap"
+  ],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-11-21",
+  "obsidianNote": "Google Prep - Meeting Rooms II, Sweep Line Two Pointers"
+}

@@ -1,0 +1,14 @@
+{
+  "id": 875,
+  "title": "Koko Eating Bananas",
+  "slug": "koko-eating-bananas",
+  "link": "https://leetcode.com/problems/koko-eating-bananas/",
+  "patterns": [
+    "binary search on the answer"
+  ],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-12-07",
+  "obsidianNote": "Google Prep - Koko Eating Bananas, Binary Search on the Answer",
+  "flightPack": true
+}

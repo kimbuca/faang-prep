@@ -1,0 +1,14 @@
+{
+  "id": 102,
+  "title": "Binary Tree Level Order Traversal",
+  "slug": "binary-tree-level-order-traversal",
+  "link": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+  "patterns": [
+    "BFS by levels",
+    "tree"
+  ],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-12-07",
+  "obsidianNote": "Google Prep - Binary Tree Level Order Traversal, BFS by Levels"
+}

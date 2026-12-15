@@ -1,0 +1,15 @@
+{
+  "id": 238,
+  "title": "Product of Array Except Self",
+  "slug": "product-of-array-except-self",
+  "link": "https://leetcode.com/problems/product-of-array-except-self/",
+  "patterns": [
+    "prefix",
+    "suffix"
+  ],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-12-15",
+  "obsidianNote": "Google Prep - Product of Array Except Self, Prefix Suffix Products",
+  "flightPack": true
+}

@@ -1,0 +1,15 @@
+{
+  "id": 1094,
+  "title": "Car Pooling",
+  "slug": "car-pooling",
+  "link": "https://leetcode.com/problems/car-pooling/",
+  "patterns": [
+    "intervals",
+    "sweep line",
+    "difference array"
+  ],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-12-04",
+  "obsidianNote": "Google Prep - Car Pooling, Sweep Line Difference Array"
+}

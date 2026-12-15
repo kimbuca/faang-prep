@@ -1,0 +1,11 @@
+{
+  "id": 56,
+  "title": "Merge Intervals",
+  "slug": "merge-intervals",
+  "link": "https://leetcode.com/problems/merge-intervals/",
+  "patterns": ["intervals", "sorting"],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-11-21",
+  "obsidianNote": "Google Prep - Merge Intervals, Sort and Merge"
+}

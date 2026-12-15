@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC 875 Koko Eating Bananas — binary search on the answer</title>
+<style>
+  :root { --bg:#fafaf8; --card:#fff; --text:#1f1e1d; --muted:#6b6a66; --border:#e3e1da; --neutral:#f1efe8;
+          --accent-bg:#e6f1fb; --accent:#185fa5; --ok-bg:#eaf3de; --ok:#3b6d11; --bad-bg:#fcebeb; --bad:#a32d2d; --idle:#b4b2a9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1a1a19; --card:#232322; --text:#eeede8; --muted:#a3a19a; --border:#3a3936; --neutral:#2c2c2a;
+            --accent-bg:#0c447c; --accent:#b5d4f4; --ok-bg:#27500a; --ok:#c0dd97; --bad-bg:#791f1f; --bad:#f7c1c1; --idle:#5f5e5a; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 1.25rem; }
+  .card { background:var(--card); border:0.5px solid var(--border); border-radius:12px; padding:1rem 1.25rem; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .lbl { font-size:13px; color:var(--muted); margin:14px 0 6px; }
+  .cell { width:44px; height:40px; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--neutral); border:0.5px solid var(--border); }
+  .cell b { font-weight:500; } .cell small { font-size:11px; }
+  .ptr { width:44px; text-align:center; font-size:12px; color:var(--muted); }
+  .stats { display:flex; gap:12px; margin-top:16px; }
+  .stat { background:var(--neutral); border-radius:8px; padding:10px 16px; }
+  .stat .label { font-size:13px; color:var(--muted); } .stat .val { font-size:24px; font-weight:500; }
+  button { font:inherit; font-size:14px; padding:6px 14px; border-radius:8px; border:0.5px solid var(--idle); background:transparent; color:var(--text); cursor:pointer; }
+  button:hover { background:var(--neutral); }
+  input { font:inherit; font-size:14px; padding:6px 10px; border-radius:8px; border:0.5px solid var(--idle); background:var(--card); color:var(--text); }
+  .err { color:var(--bad); font-size:13px; min-height:18px; }
+  .bars { display:flex; gap:10px; align-items:flex-end; min-height:120px; flex-wrap:wrap; }
+  .bar { width:44px; background:var(--accent-bg); border:0.5px solid var(--accent); border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LC 875 Koko Eating Bananas</h1>
+  <p class="sub">Binary search on the answer: the speeds 1…max(piles) go ✗✗✗✓✓✓. Each mid is checked by summing ceil(pile / k); find the first ✓ with <code>floor</code> mid, <code>right = mid</code> / <code>left = mid + 1</code>.</p>
+  <div class="card">
+    <div class="row">
+      <label>piles <input id="piles" value="[3,6,7,11]" size="22"></label>
+      <label>h <input id="h" value="8" size="4"></label>
+      <button onclick="load()">Load</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="lbl">speeds k (a cell is computed only when mid lands on it)</div>
+    <div class="row" id="row" style="gap:4px"></div>
+    <div class="row" id="ptrs" style="gap:4px"></div>
+    <div class="lbl" id="pileLbl"></div>
+    <div class="bars" id="bars"></div>
+    <div class="stats">
+      <div class="stat" style="min-width:120px"><div class="label">hours at mid</div><div class="val" id="hrs">—</div></div>
+      <div class="stat" style="flex:1"><div class="label">this step</div><div id="msg" style="font-size:14px"></div></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button onclick="go(-1)">&larr; Prev</button>
+      <button onclick="go(1)">Next &rarr;</button>
+      <span id="stepLbl" style="font-size:13px;color:var(--muted);margin-left:8px"></span>
+    </div>
+  </div>
+</main>
+<script>
+let piles = [], h = 0, M = 0, steps = [], k = 0;
+const hoursAt = (s) => piles.reduce((sum, p) => sum + Math.ceil(p / s), 0);
+function buildSteps() {
+  const known = {}, out = [];
+  let l = 1, r = M;
+  out.push({ l, r, mid: null, known: { ...known }, msg: `left = 1, right = ${M} (biggest pile). Find the first speed that finishes in ≤ ${h} hours.` });
+  while (l < r) {
+    const mid = Math.floor((l + r) / 2), hr = hoursAt(mid), ok = hr <= h;
+    known[mid] = ok;
+    const msg = `mid = floor((${l} + ${r}) / 2) = ${mid} → ${hr} hours ${ok ? "≤" : ">"} ${h}. ` +
+      (ok ? `Works; a smaller one might too → right = ${mid}.` : `Too slow → left = ${mid + 1}.`);
+    if (ok) r = mid; else l = mid + 1;
+    out.push({ l, r, mid, known: { ...known }, msg });
+  }
+  out.push({ l, r, mid: null, known: { ...known }, done: true,
+    msg: `left = right = ${l} → answer: speed ${l}. Computed ${Object.keys(known).length} of ${M} speeds.` });
+  return out;
+}
+function render() {
+  const st = steps[k], showCells = M <= 40;
+  let row = "", ptrs = "";
+  if (showCells) {
+    for (let s = 1; s <= M; s++) {
+      const v = st.known[s], outOfRange = (s < st.l || s > st.r) && !st.done;
+      let bg = "var(--neutral)", col = "var(--text)", bd = "0.5px solid var(--border)";
+      if (v === true) { bg = "var(--ok-bg)"; col = "var(--ok)"; }
+      if (v === false) { bg = "var(--bad-bg)"; col = "var(--bad)"; }
+      if (s === st.mid) bd = "1.5px solid var(--accent)";
+      if (st.done && s === st.l) bd = "2px solid var(--ok)";
+      row += `<div class="cell" style="background:${bg};color:${col};border:${bd};opacity:${outOfRange ? 0.35 : 1}"><b>${s}</b><small>${v === true ? "ok" : v === false ? "slow" : ""}</small></div>`;
+      const tags = [];
+      if (s === st.l) tags.push("L"); if (s === st.r) tags.push("R"); if (s === st.mid) tags.push("mid");
+      ptrs += `<div class="ptr">${tags.join(" ")}</div>`;
+    }
+  } else {
+    row = `<span style="font-size:14px">left = <b>${st.l}</b> · right = <b>${st.r}</b>${st.mid ? ` · mid = <b>${st.mid}</b>` : ""}</span>`;
+  }
+  document.getElementById("row").innerHTML = row;
+  document.getElementById("ptrs").innerHTML = ptrs;
+  const kk = st.mid ?? (st.done ? st.l : null);
+  document.getElementById("pileLbl").textContent = kk ? `piles at speed ${kk} (number above = hours for that pile)` : "piles";
+  const maxP = Math.max(...piles);
+  document.getElementById("bars").innerHTML = piles.map((p) =>
+    `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:12px;color:var(--muted)">${kk ? Math.ceil(p / kk) + " h" : ""}</span>` +
+    `<div class="bar" style="height:${Math.max(4, Math.round((p / maxP) * 80))}px"></div><span style="font-size:12px">${p}</span></div>`).join("");
+  document.getElementById("hrs").textContent = kk ? `${hoursAt(kk)} / ${h}` : "—";
+  document.getElementById("msg").textContent = st.msg;
+  document.getElementById("stepLbl").textContent = `Step ${k} of ${steps.length - 1}`;
+}
+function go(d) { k = Math.max(0, Math.min(steps.length - 1, k + d)); render(); }
+function load() {
+  const err = document.getElementById("err");
+  let p;
+  try { p = JSON.parse(document.getElementById("piles").value); } catch { err.textContent = "piles must be JSON, like [3,6,7,11]"; return; }
+  const hh = Number(document.getElementById("h").value);
+  if (!Array.isArray(p) || p.length < 1 || p.length > 10 || !p.every((x) => Number.isInteger(x) && x >= 1 && x <= 1e9)) {
+    err.textContent = "Use 1 to 10 piles, whole numbers from 1 to 1,000,000,000."; return;
+  }
+  if (!Number.isInteger(hh) || hh < p.length) { err.textContent = `h must be a whole number ≥ number of piles (${p.length}).`; return; }
+  err.textContent = "";
+  piles = p; h = hh; M = Math.max(...p);
+  steps = buildSteps(); k = 0; render();
+}
+for (const id of ["piles", "h"]) {
+  document.getElementById(id).addEventListener("input", () => (document.getElementById("err").textContent = ""));
+  document.getElementById(id).addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
+}
+document.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+load();
+</script>
+</body>
+</html>

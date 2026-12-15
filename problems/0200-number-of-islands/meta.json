@@ -1,0 +1,11 @@
+{
+  "id": 200,
+  "title": "Number of Islands",
+  "slug": "number-of-islands",
+  "link": "https://leetcode.com/problems/number-of-islands/",
+  "patterns": ["grid", "dfs", "bfs", "flood fill"],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-11-19",
+  "obsidianNote": "Google Prep - Number of Islands, DFS vs BFS"
+}

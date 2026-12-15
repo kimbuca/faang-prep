@@ -1,0 +1,11 @@
+{
+  "id": 207,
+  "title": "Course Schedule",
+  "slug": "course-schedule",
+  "link": "https://leetcode.com/problems/course-schedule/",
+  "patterns": ["graph", "bfs", "topological sort", "kahn"],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-11-21",
+  "obsidianNote": "Google Prep - Course Schedule, Topological Sort (Kahn)"
+}

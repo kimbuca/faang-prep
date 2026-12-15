@@ -1,0 +1,16 @@
+{
+  "id": 547,
+  "title": "Number of Provinces",
+  "slug": "number-of-provinces",
+  "link": "https://leetcode.com/problems/number-of-provinces/",
+  "patterns": [
+    "graph",
+    "dfs",
+    "connected components",
+    "union-find"
+  ],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-11-22",
+  "obsidianNote": "Google Prep - Number of Provinces, Connected Components"
+}

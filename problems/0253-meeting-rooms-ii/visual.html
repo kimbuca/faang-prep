@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC 253 Meeting Rooms II — two pointers stepper</title>
+<style>
+  :root { --bg:#fafaf8; --card:#fff; --text:#1f1e1d; --muted:#6b6a66; --border:#e3e1da; --neutral:#f1efe8;
+          --accent-bg:#e6f1fb; --accent:#185fa5; --active-fill:#eeedfe; --active-stroke:#534ab7; --idle-fill:#f1efe8; --idle-stroke:#b4b2a9; --now:#d85a30; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1a1a19; --card:#232322; --text:#eeede8; --muted:#a3a19a; --border:#3a3936; --neutral:#2c2c2a;
+            --accent-bg:#0c447c; --accent:#b5d4f4; --active-fill:#3c3489; --active-stroke:#afa9ec; --idle-fill:#2c2c2a; --idle-stroke:#5f5e5a; --now:#f0997b; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:720px; margin:2rem auto; padding:0 1rem; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 1.25rem; }
+  .card { background:var(--card); border:0.5px solid var(--border); border-radius:12px; padding:1rem 1.25rem; }
+  .arrays { display:grid; grid-template-columns:70px 1fr; gap:10px 12px; align-items:center; margin-top:8px; font-size:14px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .cell { width:44px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:var(--neutral); border:0.5px solid var(--border); font-weight:500; }
+  .cell.cur { background:var(--accent-bg); border:1.5px solid var(--accent); color:var(--accent); }
+  .cell.done { color:var(--muted); }
+  .ptr { font-size:13px; color:var(--muted); margin-left:6px; }
+  .stats { display:flex; gap:12px; margin-top:16px; }
+  .stat { background:var(--neutral); border-radius:8px; padding:10px 16px; }
+  .stat .label { font-size:13px; color:var(--muted); }
+  .stat .val { font-size:24px; font-weight:500; }
+  .controls { display:flex; gap:8px; align-items:center; margin-top:14px; }
+  button { font:inherit; font-size:14px; padding:6px 14px; border-radius:8px; border:0.5px solid var(--idle-stroke); background:transparent; color:var(--text); cursor:pointer; }
+  button:hover { background:var(--neutral); }
+  label { font-size:14px; color:var(--muted); }
+  input { font:inherit; font-size:14px; padding:6px 10px; border-radius:8px; border:0.5px solid var(--idle-stroke); background:var(--card); color:var(--text); width:100%; box-sizing:border-box; }
+  .err { color:#a32d2d; font-size:13px; min-height:18px; }
+  svg text { fill:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LC 253 Meeting Rooms II</h1>
+  <p class="sub">Sweep line with two pointers: <code>i</code> walks the sorted starts, <code>j</code> the sorted ends. Each start before <code>ends[j]</code> needs a new room; otherwise a room is freed and reused.</p>
+
+  <div class="card">
+    <label for="input">Meetings (JSON)</label>
+    <div class="row" style="margin:4px 0 2px">
+      <input id="input" value="[[1,3],[2,4],[3,5],[4,6]]">
+      <button onclick="load()">Load</button>
+    </div>
+    <div class="err" id="err"></div>
+
+    <svg id="tl" width="100%" viewBox="0 0 680 210" role="img" aria-label="Meeting timeline"></svg>
+
+    <div class="arrays">
+      <span style="color:var(--muted)">starts</span><div class="row" id="sArr"></div>
+      <span style="color:var(--muted)">ends</span><div class="row" id="eArr"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" style="min-width:110px"><div class="label">rooms</div><div class="val" id="rooms">0</div></div>
+      <div class="stat" style="flex:1"><div class="label">this step</div><div id="msg" style="font-size:14px"></div></div>
+    </div>
+
+    <div class="controls">
+      <button onclick="go(-1)">&larr; Prev</button>
+      <button onclick="go(1)">Next &rarr;</button>
+      <span id="stepLbl" style="font-size:13px;color:var(--muted);margin-left:8px"></span>
+    </div>
+  </div>
+</main>
+
+<script>
+let M = [], S = [], E = [], steps = [], k = 0, maxT = 7;
+
+function buildSteps(meetings) {
+  const starts = meetings.map(m => m[0]).sort((a, b) => a - b);
+  const ends = meetings.map(m => m[1]).sort((a, b) => a - b);
+  const out = [{ i: -1, j: 0, rooms: 0, now: null, msg: "Sorted starts and ends. i and j start at index 0. No rooms yet." }];
+  let rooms = 0, j = 0;
+  for (let i = 0; i < starts.length; i++) {
+    const s = starts[i], e = ends[j];
+    if (s < e) {
+      rooms++;
+      out.push({ i, j, rooms, now: s, msg: `starts[${i}] = ${s} < ends[${j}] = ${e}: nothing has ended yet, every room is busy. New room.` });
+    } else {
+      out.push({ i, j, rooms, now: s, msg: `starts[${i}] = ${s} is not < ends[${j}] = ${e}: a meeting ended at ${e}. Reuse its room, move j forward.` });
+      j++;
+    }
+  }
+  out.push({ i: starts.length, j, rooms, now: null, msg: `Every start processed. Answer: ${rooms} room${rooms === 1 ? "" : "s"}.` });
+  return { starts, ends, steps: out };
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const tl = document.getElementById("tl");
+function X(t) { return 50 + t * (580 / maxT); }
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const a in attrs) e.setAttribute(a, attrs[a]);
+  if (text != null) e.textContent = text;
+  tl.appendChild(e);
+  return e;
+}
+function drawTimeline(now) {
+  tl.innerHTML = "";
+  const rowH = Math.min(36, 150 / Math.max(M.length, 1));
+  const height = 40 + rowH * M.length + 30;
+  tl.setAttribute("viewBox", `0 0 680 ${height}`);
+  const tickEvery = maxT > 14 ? Math.ceil(maxT / 14) : 1;
+  for (let t = 0; t <= maxT; t += tickEvery) {
+    el("line", { x1: X(t), y1: 16, x2: X(t), y2: height - 26, stroke: "var(--border)", "stroke-width": 0.5 });
+    el("text", { x: X(t), y: height - 10, "text-anchor": "middle" }, String(t));
+  }
+  M.forEach(([s, e], r) => {
+    const active = now !== null && s <= now && now < e;
+    const ended = now !== null && e <= now;
+    el("rect", {
+      x: X(s), y: 24 + r * rowH, width: Math.max(X(e) - X(s), 2), height: rowH - 10, rx: 4,
+      fill: active ? "var(--active-fill)" : "var(--idle-fill)",
+      stroke: active ? "var(--active-stroke)" : "var(--idle-stroke)", "stroke-width": 0.75,
+      "stroke-dasharray": ended ? "3 3" : "", opacity: ended ? 0.5 : 1,
+    });
+    el("text", { x: X(s) + 6, y: 24 + r * rowH + (rowH - 10) / 2, "dominant-baseline": "central", style: "fill:var(--text)" }, `[${s},${e}]`);
+  });
+  if (now !== null) el("line", { x1: X(now), y1: 16, x2: X(now), y2: height - 26, stroke: "var(--now)", "stroke-width": 2 });
+}
+function cells(arr, cur, label) {
+  return arr.map((v, idx) => `<div class="cell ${idx === cur ? "cur" : idx < cur ? "done" : ""}">${v}</div>`).join("")
+    + `<span class="ptr">${label}</span>`;
+}
+function render() {
+  const st = steps[k];
+  drawTimeline(st.now);
+  const last = k === steps.length - 1;
+  document.getElementById("sArr").innerHTML = cells(S, st.i, st.i >= 0 && st.i < S.length ? `i = ${st.i}` : "");
+  document.getElementById("eArr").innerHTML = cells(E, last ? -1 : st.j, `j = ${st.j}`);
+  document.getElementById("rooms").textContent = st.rooms;
+  document.getElementById("msg").textContent = st.msg;
+  document.getElementById("stepLbl").textContent = `Step ${k} of ${steps.length - 1}`;
+}
+function go(d) { k = Math.max(0, Math.min(steps.length - 1, k + d)); render(); }
+function load() {
+  const err = document.getElementById("err");
+  let data;
+  try { data = JSON.parse(document.getElementById("input").value); } catch { err.textContent = "Enter valid JSON, like [[0,30],[5,10]]"; return; }
+  const ok = Array.isArray(data) && data.length > 0 && data.length <= 8 &&
+    data.every(m => Array.isArray(m) && m.length === 2 && Number.isInteger(m[0]) && Number.isInteger(m[1]) && m[0] >= 0 && m[0] < m[1]);
+  if (!ok) { err.textContent = "Use 1 to 8 meetings, each [start, end] with whole numbers and start < end."; return; }
+  err.textContent = "";
+  M = data.slice().sort((a, b) => a[0] - b[0]);
+  maxT = Math.max(...M.map(m => m[1])) + 1;
+  ({ starts: S, ends: E, steps } = buildSteps(M));
+  k = 0;
+  render();
+}
+document.getElementById("input").addEventListener("input", () => (document.getElementById("err").textContent = ""));
+document.getElementById("input").addEventListener("keydown", e => { if (e.key === "Enter") load(); });
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+load();
+</script>
+</body>
+</html>

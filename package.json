@@ -1,0 +1,19 @@
+{
+  "name": "faang-prep",
+  "version": "1.0.0",
+  "description": "FAANG interview prep: LeetCode problems by pattern, with my solutions and test cases.",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"problems/**/*.test.js\"",
+    "test:one": "node scripts/test-one.js",
+    "test:case": "node scripts/test-case.js",
+    "test:pattern": "node scripts/test-pattern.js",
+    "new": "node scripts/new-problem.js",
+    "list": "node scripts/list.js",
+    "visual": "node scripts/visual.js"
+  }
+}

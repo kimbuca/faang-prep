@@ -1,0 +1,17 @@
+{
+  "id": 347,
+  "title": "Top K Frequent Elements",
+  "slug": "top-k-frequent-elements",
+  "link": "https://leetcode.com/problems/top-k-frequent-elements/",
+  "patterns": [
+    "heap",
+    "top-k",
+    "hashmap",
+    "bucket sort"
+  ],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-12-04",
+  "obsidianNote": "Google Prep - Top K Frequent Elements, Bucket Sort",
+  "flightPack": true
+}

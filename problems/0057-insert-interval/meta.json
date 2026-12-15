@@ -1,0 +1,15 @@
+{
+  "id": 57,
+  "title": "Insert Interval",
+  "slug": "insert-interval",
+  "link": "https://leetcode.com/problems/insert-interval/",
+  "patterns": [
+    "intervals",
+    "sorting",
+    "merge"
+  ],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-11-22",
+  "obsidianNote": "Google Prep - Insert Interval, Merge on Sorted Input"
+}

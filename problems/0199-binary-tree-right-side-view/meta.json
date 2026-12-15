@@ -1,0 +1,14 @@
+{
+  "id": 199,
+  "title": "Binary Tree Right Side View",
+  "slug": "binary-tree-right-side-view",
+  "link": "https://leetcode.com/problems/binary-tree-right-side-view/",
+  "patterns": [
+    "BFS by levels",
+    "tree"
+  ],
+  "status": "solved",
+  "verdict": "Hire",
+  "solvedOn": "2026-12-14",
+  "obsidianNote": "Google Prep - Binary Tree Right Side View, BFS by Levels"
+}
