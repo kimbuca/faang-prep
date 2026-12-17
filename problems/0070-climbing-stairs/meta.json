@@ -1,0 +1,14 @@
+{
+  "id": 70,
+  "title": "Climbing Stairs",
+  "slug": "climbing-stairs",
+  "link": "https://leetcode.com/problems/climbing-stairs/",
+  "patterns": [
+    "dynamic programming",
+    "dp 1d"
+  ],
+  "status": "solved",
+  "verdict": "Lean Hire",
+  "solvedOn": "2026-12-16",
+  "obsidianNote": "Google Prep - Coin Change and Climbing Stairs, DP 1D"
+}
